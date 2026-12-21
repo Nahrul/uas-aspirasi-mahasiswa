@@ -20,7 +20,14 @@ build dilakukan.
 2. `npm run doctor` tidak boleh menampilkan galat.
 3. `npm run bundle:uji` harus selesai tanpa galat.
 4. `git status` bersih, semua perubahan sudah di-commit.
-5. `DEMO_DELAY` bernilai 0 dan alamat API di eas.json sudah benar.
+5. Environment `preview` dan `production` pada Expo Services sudah memiliki
+   `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+6. URL dan publishable/anon key Supabase benar untuk proyek yang akan dipakai.
+
+Untuk build lokal, salin `.env.example` menjadi `.env` lalu isi nilainya.
+Untuk build EAS, atur kedua environment variable tersebut pada halaman
+Environment Variables proyek Expo; `.env` lokal tidak dikirim ke server build.
+Gunakan publishable key atau legacy anon key, jangan pernah gunakan service role key.
 
 ## Perintah build
 
@@ -39,6 +46,7 @@ npm run build:apk
 | utils/__tests__/errorMessage.test.js | 6 | lulus |
 | services/__tests__/api.test.js | 6 | lulus |
 | constants/__tests__/api.test.js | 3 | lulus |
+| utils/__tests__/aspirasi.test.js | 7 | lulus |
 
 ## Hasil uji di perangkat
 

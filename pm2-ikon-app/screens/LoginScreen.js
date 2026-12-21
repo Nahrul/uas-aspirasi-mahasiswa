@@ -1,52 +1,123 @@
+
 // screens/LoginScreen.js
-// Container component: form masuk (simulasi) dengan NPM. Fungsi login
-// diambil dari SessionContext, sehingga layar lain langsung tahu
-// siapa yang sedang masuk tanpa dikirimi props.
- 
+// Login dan registrasi mahasiswa menggunakan Supabase Auth.
+
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
 import AppButton from '../components/AppButton';
 import AppInput from '../components/AppInput';
 import ErrorBanner from '../components/ErrorBanner';
 import IconCircle from '../components/IconCircle';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { getErrorMessage } from '../utils/errorMessage';
-import { isNpm, required } from '../utils/validators';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
- 
+
 export default function LoginScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { login } = useSession();
- 
-  const [npm, setNpm] = useState('');
-  const [touched, setTouched] = useState(false);
+
+  const { login, register } = useSession();
+
+  const [isRegister, setIsRegister] = useState(false);
+  const [namaLengkap, setNamaLengkap] = useState('');
+  const [nim, setNim] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
- 
-  // Validasi format NPM di HP sebelum bertanya ke server
-  const npmError = required(npm, 'NPM') || isNpm(npm);
- 
-  const masuk = async () => {
-    setTouched(true);
-    if (npmError) return;
-    setLoading(true);
+
+  const submit = async () => {
     setServerError('');
+
+    if (isRegister) {
+      if (!namaLengkap.trim() || !nim.trim() || !email.trim() || !password) {
+        setServerError('Semua kolom wajib diisi.');
+        return;
+      }
+
+      if (nim.trim().length !== 8) {
+        setServerError('NIM harus terdiri dari 8 karakter.');
+        return;
+      }
+    } else if (!email.trim() || !password) {
+      setServerError('Email dan password wajib diisi.');
+      return;
+    }
+
+    if (!email.includes('@')) {
+      setServerError('Masukkan alamat email yang valid.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setServerError('Password minimal 6 karakter.');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      await login(npm);
-      // Berhasil: App.js otomatis berganti ke halaman utama
-    } catch (err) {
-      setServerError(
-        err.code === 'NPM_SALAH' ? err.message : getErrorMessage(err),
-      );
+      if (isRegister) {
+        const result = await register({
+          namaLengkap,
+          nim,
+          email,
+          password,
+        });
+
+        if (result.needsEmailConfirmation) {
+          Alert.alert(
+            'Pendaftaran berhasil',
+            'Silakan periksa email untuk melakukan konfirmasi sebelum login.',
+          );
+          setIsRegister(false);
+          setPassword('');
+        } else {
+          Alert.alert(
+            'Pendaftaran berhasil',
+            'Akun mahasiswa berhasil dibuat.',
+          );
+        }
+      } else {
+        await login(email, password);
+      }
+    } catch (error) {
+      console.error('Autentikasi gagal:', error);
+
+      let message = error.message || 'Terjadi kesalahan.';
+
+      if (message.includes('Invalid login credentials')) {
+        message = 'Email atau password salah.';
+      } else if (message.includes('User already registered')) {
+        message = 'Email sudah terdaftar. Silakan masuk.';
+      } else if (message.toLowerCase().includes('duplicate key')) {
+        message = 'NIM sudah digunakan oleh akun lain.';
+      } else if (message.toLowerCase().includes('email not confirmed')) {
+        message = 'Email belum dikonfirmasi. Periksa kotak masuk email.';
+      }
+
+      setServerError(message);
+    } finally {
       setLoading(false);
     }
   };
- 
+
+  const gantiMode = () => {
+    setIsRegister(!isRegister);
+    setServerError('');
+    setPassword('');
+  };
+
   return (
     <View style={styles.screen}>
-      {/* Tombol tema di pojok kanan atas, di luar ScrollView */}
       <AppButton
         icon={isDark ? 'sun' : 'moon'}
         variant="ghost"
@@ -55,6 +126,7 @@ export default function LoginScreen() {
         onPress={toggleTheme}
         style={styles.themeButton}
       />
+
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -62,39 +134,104 @@ export default function LoginScreen() {
         <View style={styles.logo}>
           <IconCircle icon="graduation-cap" diameter={88} size={36} />
         </View>
-        <Text style={styles.title}>Masuk</Text>
-        <Text style={styles.subtitle}>
-          Gunakan NPM yang terdaftar pada server pm2-api.
+
+        <Text style={styles.title}>
+          {isRegister ? 'Daftar Akun' : 'Masuk'}
         </Text>
- 
+
+        <Text style={styles.subtitle}>
+          {isRegister
+            ? 'Buat akun mahasiswa untuk menyampaikan aspirasi.'
+            : 'Masuk ke aplikasi Aspirasi Mahasiswa.'}
+        </Text>
+
         <ErrorBanner message={serverError} />
- 
+
+        {isRegister && (
+          <>
+            <AppInput
+              label="Nama Lengkap"
+              icon="user"
+              placeholder="Masukkan nama lengkap"
+              value={namaLengkap}
+              onChangeText={setNamaLengkap}
+              autoCapitalize="words"
+            />
+
+            <AppInput
+              label="NIM"
+              icon="id-card"
+              placeholder="Contoh 624C0010"
+              value={nim}
+              onChangeText={(value) => setNim(value.toUpperCase())}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={8}
+            />
+          </>
+        )}
+
         <AppInput
-          label="NPM"
-          icon="id-card"
-          placeholder="Contoh 623C0001"
-          value={npm}
-          onChangeText={(teks) => setNpm(teks.toUpperCase())}
-          onBlur={() => setTouched(true)}
-          error={touched ? npmError : ''}
-          autoCapitalize="characters"
+          label="Email"
+          icon="envelope"
+          placeholder="nama@email.com"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
           autoCorrect={false}
-          maxLength={8}
         />
- 
+
+        <AppInput
+          label="Password"
+          icon="lock"
+          placeholder="Minimal 6 karakter"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+
         <AppButton
-          title="Masuk"
-          icon="right-to-bracket"
+          title={
+            loading
+              ? 'Memproses...'
+              : isRegister
+                ? 'Daftar'
+                : 'Masuk'
+          }
+          icon={isRegister ? 'user-plus' : 'right-to-bracket'}
           size="lg"
           fullWidth
           loading={loading}
-          onPress={masuk}
+          onPress={submit}
         />
+
+        <AppButton
+          title={
+            isRegister
+              ? 'Sudah punya akun? Masuk'
+              : 'Belum punya akun? Daftar'
+          }
+          variant="ghost"
+          fullWidth
+          disabled={loading}
+          onPress={gantiMode}
+        />
+
+        {isRegister && (
+          <Text style={styles.note}>
+            Akun yang didaftarkan melalui aplikasi otomatis memiliki
+            role mahasiswa. Akun admin hanya dapat ditetapkan oleh
+            pengelola database.
+          </Text>
+        )}
       </ScrollView>
     </View>
   );
 }
- 
+
 const makeStyles = (colors) =>
   StyleSheet.create({
     screen: {
@@ -126,5 +263,10 @@ const makeStyles = (colors) =>
     },
     logo: {
       alignItems: 'center',
+    },
+    note: {
+      ...TYPOGRAPHY.caption,
+      color: colors.muted,
+      textAlign: 'center',
     },
   });
