@@ -12,7 +12,7 @@ export default function AdminStack() {
       <Stack.Screen
         name="DashboardAdmin"
         component={AdminDashboardScreen}
-        options={{ title: 'Aspirasi Masuk' }}
+        options={{ title: 'Dashboard Admin' }}
       />
       <Stack.Screen
         name="DetailAspirasiAdmin"
