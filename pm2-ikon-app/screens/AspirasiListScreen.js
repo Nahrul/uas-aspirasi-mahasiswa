@@ -9,7 +9,7 @@ import StateMessage from '../components/StateMessage';
 import { useAspirasi } from '../contexts/AspirasiContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
-import { formatTanggal, statusVariant } from '../utils/aspirasi';
+import { formatTanggal, statusLabel, statusVariant } from '../utils/aspirasi';
 
 export default function AspirasiListScreen({ navigation }) {
   const { colors } = useTheme();
@@ -20,17 +20,23 @@ export default function AspirasiListScreen({ navigation }) {
     (item) => navigation.navigate('DetailAspirasi', { aspirasiId: item.id }),
     [navigation],
   );
+
+  const openCreate = useCallback(
+    () => navigation.navigate('TambahAspirasi'),
+    [navigation],
+  );
+
   const renderItem = useCallback(
     ({ item }) => (
       <AppCard
         title={item.judul}
-        subtitle={item.kategori?.nama_kategori || 'Kategori'}
+        subtitle={item.kategori?.nama_kategori || 'Tanpa kategori'}
         icon="comment-dots"
         onPress={() => openDetail(item)}
       >
         <View style={styles.row}>
           <AppBadge
-            label={item.status}
+            label={statusLabel(item.status)}
             variant={statusVariant(item.status)}
           />
           <Text style={styles.date}>{formatTanggal(item.created_at)}</Text>
@@ -42,7 +48,7 @@ export default function AspirasiListScreen({ navigation }) {
 
   if (status === 'loading') {
     return (
-      <View style={styles.content}>
+      <View style={[styles.screen, styles.content]}>
         <SkeletonCard />
         <SkeletonCard />
       </View>
@@ -51,7 +57,7 @@ export default function AspirasiListScreen({ navigation }) {
 
   if (status === 'error') {
     return (
-      <View style={styles.content}>
+      <View style={[styles.screen, styles.content]}>
         <StateMessage
           tone="danger"
           icon="wifi"
@@ -70,7 +76,7 @@ export default function AspirasiListScreen({ navigation }) {
       style={styles.screen}
       contentContainerStyle={styles.content}
       data={items}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item) => String(item.id)}
       renderItem={renderItem}
       refreshing={refreshing}
       onRefresh={refresh}
@@ -78,13 +84,13 @@ export default function AspirasiListScreen({ navigation }) {
         <View style={styles.header}>
           <Text style={styles.heading}>Aspirasi Saya</Text>
           <Text style={styles.muted}>
-            Pantau status dan tanggapan untuk aspirasi Anda.
+            Pantau status dan tanggapan untuk aspirasi Anda. Tarik ke bawah untuk memuat ulang.
           </Text>
           <AppButton
             title="Buat Aspirasi"
             icon="plus"
             fullWidth
-            onPress={() => navigation.navigate('TambahAspirasi')}
+            onPress={openCreate}
           />
           <AppButton
             title="Profil dan keluar"
@@ -101,6 +107,9 @@ export default function AspirasiListScreen({ navigation }) {
           icon="comment-slash"
           title="Belum ada aspirasi"
           message="Aspirasi yang Anda kirim akan tampil di sini."
+          actionTitle="Buat Aspirasi"
+          actionIcon="plus"
+          onAction={openCreate}
         />
       }
     />
@@ -121,6 +130,7 @@ const makeStyles = (colors) =>
     muted: { ...TYPOGRAPHY.body, color: colors.muted },
     row: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: SPACING.sm,
