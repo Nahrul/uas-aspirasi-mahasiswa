@@ -1,14 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppBadge from '../components/AppBadge';
 import AppButton from '../components/AppButton';
 import AppCard from '../components/AppCard';
@@ -16,12 +7,7 @@ import StateMessage from '../components/StateMessage';
 import { useAspirasi } from '../contexts/AspirasiContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { SPACING, TYPOGRAPHY } from '../constants/theme';
-import {
-  canEditOrDelete,
-  formatTanggal,
-  statusLabel,
-  statusVariant,
-} from '../utils/aspirasi';
+import { formatTanggal, statusVariant } from '../utils/aspirasi';
 
 export default function AspirasiDetailScreen({ navigation, route }) {
   const { aspirasiId } = route.params;
@@ -32,42 +18,29 @@ export default function AspirasiDetailScreen({ navigation, route }) {
   const [responses, setResponses] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(
-    async ({ silent = false } = {}) => {
-      if (silent) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError('');
-      try {
-        const [detail, replies] = await Promise.all([
-          getDetail(aspirasiId),
-          getResponses(aspirasiId),
-        ]);
-        setItem(detail);
-        setResponses(replies);
-      } catch (loadError) {
-        setError(loadError.message || 'Gagal memuat detail aspirasi.');
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [aspirasiId, getDetail, getResponses],
-  );
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [detail, replies] = await Promise.all([
+        getDetail(aspirasiId),
+        getResponses(aspirasiId),
+      ]);
+      setItem(detail);
+      setResponses(replies);
+    } catch (loadError) {
+      setError(loadError.message || 'Gagal memuat detail aspirasi.');
+    } finally {
+      setLoading(false);
+    }
+  }, [aspirasiId, getDetail, getResponses]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const hapus = () => {
-    if (deleting) return;
     Alert.alert(
       'Hapus aspirasi?',
       'Aspirasi yang dihapus tidak dapat dipulihkan.',
@@ -77,18 +50,14 @@ export default function AspirasiDetailScreen({ navigation, route }) {
           text: 'Hapus',
           style: 'destructive',
           onPress: async () => {
-            setDeleting(true);
             try {
               await remove(aspirasiId);
               navigation.goBack();
             } catch (deleteError) {
               Alert.alert(
                 'Gagal menghapus',
-                deleteError.message ||
-                  'Aspirasi tidak dapat dihapus. Pastikan status masih Baru.',
+                deleteError.message || 'Silakan coba lagi.',
               );
-            } finally {
-              setDeleting(false);
             }
           },
         },
@@ -99,14 +68,10 @@ export default function AspirasiDetailScreen({ navigation, route }) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.body, styles.loadingText]}>
-          Memuat detail aspirasi...
-        </Text>
+        <Text style={styles.body}>Memuat detail aspirasi...</Text>
       </View>
     );
   }
-
   if (error || !item) {
     return (
       <View style={styles.center}>
@@ -115,34 +80,20 @@ export default function AspirasiDetailScreen({ navigation, route }) {
           title="Detail tidak dapat dimuat"
           message={error}
           actionTitle="Coba Lagi"
-          onAction={() => load()}
+          onAction={load}
         />
       </View>
     );
   }
 
-  const canEdit = canEditOrDelete(item.status);
+  const canEdit = item.status === 'BARU';
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => load({ silent: true })}
-          tintColor={colors.primary}
-          colors={[colors.primary]}
-        />
-      }
-    >
-      <AppCard
-        title={item.judul}
-        subtitle={item.kategori?.nama_kategori || 'Tanpa kategori'}
-      >
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <AppCard title={item.judul} subtitle={item.kategori?.nama_kategori}>
         <View style={styles.row}>
           <AppBadge
-            label={statusLabel(item.status)}
+            label={item.status}
             variant={statusVariant(item.status)}
           />
           <Text style={styles.caption}>{formatTanggal(item.created_at)}</Text>
@@ -159,7 +110,7 @@ export default function AspirasiDetailScreen({ navigation, route }) {
       <AppCard title="Riwayat Tanggapan" icon="comments">
         {responses.length ? (
           responses.map((response) => (
-            <View key={String(response.id)} style={styles.response}>
+            <View key={response.id} style={styles.response}>
               <Text style={styles.label}>
                 {response.admin?.nama_lengkap || 'Admin'}
               </Text>
@@ -181,7 +132,6 @@ export default function AspirasiDetailScreen({ navigation, route }) {
             icon="pen"
             variant="outline"
             style={styles.flex}
-            disabled={deleting}
             onPress={() =>
               navigation.navigate('EditAspirasi', { aspirasi: item })
             }
@@ -191,17 +141,10 @@ export default function AspirasiDetailScreen({ navigation, route }) {
             icon="trash"
             variant="danger"
             style={styles.flex}
-            loading={deleting}
-            disabled={deleting}
             onPress={hapus}
           />
         </View>
-      ) : (
-        <Text style={styles.caption}>
-          Aspirasi dengan status {statusLabel(item.status)} tidak dapat diubah
-          atau dihapus.
-        </Text>
-      )}
+      ) : null}
     </ScrollView>
   );
 }
@@ -209,22 +152,18 @@ export default function AspirasiDetailScreen({ navigation, route }) {
 const makeStyles = (colors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
-    content: { padding: SPACING.lg, paddingBottom: SPACING.xxl, gap: SPACING.lg },
+    content: { padding: SPACING.lg, gap: SPACING.lg },
     center: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.background,
       padding: SPACING.lg,
-      gap: SPACING.sm,
     },
-    loadingText: { marginTop: SPACING.xs },
     row: {
       flexDirection: 'row',
-      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: SPACING.sm,
     },
     body: { ...TYPOGRAPHY.body, color: colors.text },
     label: { ...TYPOGRAPHY.label, color: colors.dark },

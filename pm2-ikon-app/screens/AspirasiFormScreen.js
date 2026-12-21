@@ -72,89 +72,67 @@ export default function AspirasiFormScreen({ navigation, route }) {
         subtitle="Lengkapi kategori, judul, dan isi aspirasi."
         icon="comment-medical"
       >
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Kategori</Text>
-          {categoriesLoading ? (
-            <Text style={styles.helper}>Memuat kategori...</Text>
-          ) : null}
-          {categoryError ? (
-            <View style={styles.fieldGroup}>
-              <Text style={styles.error}>{categoryError}</Text>
-              <AppButton
-                title="Muat ulang kategori"
-                variant="outline"
-                onPress={loadCategories}
-              />
-            </View>
-          ) : null}
-          <View style={styles.categoryList}>
-            {categories.map((category) => {
-              const selected = category.id === kategoriId;
-              return (
-                <Pressable
-                  key={category.id}
-                  disabled={saving}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    setKategoriId(category.id);
-                    setErrors((current) => ({ ...current, kategoriId: '' }));
-                  }}
+        {categoriesLoading ? (
+          <Text style={styles.helper}>Memuat kategori...</Text>
+        ) : null}
+        {categoryError ? (
+          <View style={styles.fieldGroup}>
+            <Text style={styles.error}>{categoryError}</Text>
+            <AppButton
+              title="Muat ulang kategori"
+              variant="outline"
+              onPress={loadCategories}
+            />
+          </View>
+        ) : null}
+        <Text style={styles.label}>Kategori</Text>
+        <View style={styles.categoryList}>
+          {categories.map((category) => {
+            const selected = category.id === kategoriId;
+            return (
+              <Pressable
+                key={category.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setKategoriId(category.id);
+                  setErrors((current) => ({ ...current, kategoriId: '' }));
+                }}
+                style={[
+                  styles.category,
+                  selected ? styles.categorySelected : null,
+                ]}
+              >
+                <Text
                   style={[
-                    styles.category,
-                    selected ? styles.categorySelected : null,
+                    styles.categoryText,
+                    selected ? styles.categoryTextSelected : null,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.categoryText,
-                      selected ? styles.categoryTextSelected : null,
-                    ]}
-                  >
-                    {category.nama_kategori}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {errors.kategoriId ? (
-            <Text style={styles.error}>{errors.kategoriId}</Text>
-          ) : null}
+                  {category.nama_kategori}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
+        {errors.kategoriId ? (
+          <Text style={styles.error}>{errors.kategoriId}</Text>
+        ) : null}
 
-        <View style={styles.fieldGroup}>
-          <AppInput
-            label="Judul"
-            icon="heading"
-            value={judul}
-            editable={!saving}
-            placeholder="Minimal 5 karakter"
-            onChangeText={(value) => {
-              setJudul(value);
-              if (errors.judul) {
-                setErrors((current) => ({ ...current, judul: '' }));
-              }
-            }}
-            error={errors.judul}
-            maxLength={100}
-          />
-          <View style={styles.fieldFooter}>
-            <Text style={styles.helper}>Minimal 5 karakter.</Text>
-            <Text style={styles.helper}>{judul.trim().length}/100</Text>
-          </View>
-        </View>
+        <AppInput
+          label="Judul"
+          icon="heading"
+          value={judul}
+          onChangeText={setJudul}
+          error={errors.judul}
+          maxLength={100}
+        />
 
         <View style={styles.fieldGroup}>
           <Text style={styles.label}>Isi Aspirasi</Text>
           <TextInput
             value={isi}
-            editable={!saving}
-            onChangeText={(value) => {
-              setIsi(value);
-              if (errors.isi) {
-                setErrors((current) => ({ ...current, isi: '' }));
-              }
-            }}
+            onChangeText={setIsi}
             placeholder="Jelaskan aspirasi Anda dengan jelas"
             placeholderTextColor={colors.muted}
             multiline
@@ -167,7 +145,7 @@ export default function AspirasiFormScreen({ navigation, route }) {
             <Text style={errors.isi ? styles.error : styles.helper}>
               {errors.isi || 'Minimal 20 karakter.'}
             </Text>
-            <Text style={styles.helper}>{isi.trim().length}/2000</Text>
+            <Text style={styles.helper}>{isi.length}/2000</Text>
           </View>
         </View>
       </AppCard>
@@ -186,7 +164,6 @@ export default function AspirasiFormScreen({ navigation, route }) {
           icon="floppy-disk"
           style={styles.flex}
           loading={saving}
-          disabled={saving}
           onPress={simpan}
         />
       </View>
