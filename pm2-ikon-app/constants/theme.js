@@ -9,7 +9,7 @@ const makePalette = (isDark) => {
   const palette = {
     background: isDark ? '#151615' : '#F7F8F6',
     surface: isDark ? '#232423' : '#ECEEEA',
-    primary: isDark ? '#E0ECDC' : '#4B5548',
+    primary: isDark ? '#55ad38' : '#064cac',
     accent: isDark ? '#A4AD9E' : '#A3AE9C',
     text: isDark ? '#ECEFEB' : '#1D221C',
     muted: isDark ? '#A4AD9E' : '#596255',
