@@ -3,44 +3,40 @@
 // radius, dan bayangan untuk seluruh komponen aplikasi.
 
 // 1. Warna
-// Baru (Pertemuan 9): dua palet, terang dan gelap. Nama token sama,
-// hanya nilainya yang berbeda, sehingga komponen cukup memakai
-// colors.primary, colors.card, dan seterusnya dari ThemeContext.
-export const LIGHT_COLORS = {
-  primary: '#2F6FED',
-  primaryLight: '#EAF1FE',
-  dark: '#12203D',
-  text: '#3D4759',
-  muted: '#6B7690',
-  background: '#F7F8FA',
-  card: '#FFFFFF',
-  white: '#FFFFFF',
-  border: '#E2E6ED',
-  danger: '#D64545',
-  dangerLight: '#FDECEC',
-  success: '#18794E',
-  successLight: '#E6F6EC',
-  warning: '#9A5B00',
-  warningLight: '#FFF4E0',
+// Dua mode memakai token yang sama agar seluruh halaman mengambil
+// warna dari ThemeContext, bukan mendefinisikan palet lokal.
+const makePalette = (isDark) => {
+  const palette = {
+    background: isDark ? '#151615' : '#F7F8F6',
+    surface: isDark ? '#232423' : '#ECEEEA',
+    primary: isDark ? '#E0ECDC' : '#4B5548',
+    accent: isDark ? '#A4AD9E' : '#A3AE9C',
+    text: isDark ? '#ECEFEB' : '#1D221C',
+    muted: isDark ? '#A4AD9E' : '#596255',
+    onPrimary: isDark ? '#151615' : '#FFFFFF',
+    error: isDark ? '#F87171' : '#DC2626',
+    errorSurface: isDark ? '#352322' : '#FCEBE9',
+    success: isDark ? '#4ADE80' : '#16A34A',
+    warning: isDark ? '#FBBF24' : '#D97706',
+    info: isDark ? '#60A5FA' : '#2563EB',
+    primaryLight: isDark ? '#30382F' : '#E6EAE3',
+    border: isDark ? '#3A3D38' : '#D7DBD4',
+    successLight: isDark ? '#15302A' : '#E6F6EC',
+    warningLight: isDark ? '#3A2C14' : '#FFF4E0',
+  };
+
+  return {
+    ...palette,
+    card: palette.surface,
+    dark: palette.text,
+    white: '#FFFFFF',
+    danger: palette.error,
+    dangerLight: palette.errorSurface,
+  };
 };
- 
-export const DARK_COLORS = {
-  primary: '#4A7FF0',
-  primaryLight: '#1E2E52',
-  dark: '#EEF2FA',
-  text: '#C5CEDF',
-  muted: '#8C97AE',
-  background: '#0E1525',
-  card: '#172036',
-  white: '#FFFFFF',
-  border: '#2A3550',
-  danger: '#F26B6B',
-  dangerLight: '#3B1E26',
-  success: '#4BC08A',
-  successLight: '#15302A',
-  warning: '#F2B14C',
-  warningLight: '#3A2C14',
-};
+
+export const LIGHT_COLORS = makePalette(false);
+export const DARK_COLORS = makePalette(true);
  
 // Token lama tetap ada agar file yang belum diubah tidak rusak.
 // Nilainya sama dengan palet terang.

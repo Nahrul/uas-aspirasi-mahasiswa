@@ -15,18 +15,6 @@ import { useAspirasi } from '../contexts/AspirasiContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { validateAspirasi } from '../utils/aspirasi';
 
-const makePalette = (isDark) => ({
-  background: isDark ? '#151615' : '#F7F8F6',
-  surface: isDark ? '#232423' : '#ECEEEA',
-  primary: isDark ? '#E0ECDC' : '#4B5548',
-  accent: isDark ? '#A4AD9E' : '#A3AE9C',
-  text: isDark ? '#ECEFEB' : '#1D221C',
-  muted: isDark ? '#A4AD9E' : '#596255',
-  onPrimary: isDark ? '#151615' : '#FFFFFF',
-  error: isDark ? '#F87171' : '#DC2626',
-  errorSurface: isDark ? '#352322' : '#FCEBE9',
-});
-
 const categoryIcon = (name = '') => {
   const category = name.toLowerCase();
   if (category.includes('akadem')) return 'graduation-cap';
@@ -46,8 +34,7 @@ export default function AspirasiFormScreen({ navigation, route }) {
     loadCategories,
     update,
   } = useAspirasi();
-  const { isDark } = useTheme();
-  const palette = useMemo(() => makePalette(isDark), [isDark]);
+  const { colors: palette } = useTheme();
   const styles = useMemo(() => makeStyles(palette), [palette]);
   const [kategoriId, setKategoriId] = useState(existing?.kategori_id || '');
   const [judul, setJudul] = useState(existing?.judul || '');

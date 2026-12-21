@@ -9,7 +9,7 @@ import { useTheme } from '../contexts/ThemeContext';
 const makeVariants = (colors) => ({
   primary: {
     bg: colors.primary,
-    text: colors.white,
+    text: colors.onPrimary,
     border: colors.primary,
   },
   secondary: {

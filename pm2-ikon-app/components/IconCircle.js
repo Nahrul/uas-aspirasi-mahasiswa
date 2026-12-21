@@ -15,6 +15,10 @@ export default function IconCircle({
   background,
 }) {
   const { colors } = useTheme();
+  const usesPrimaryBackground =
+    background === undefined ||
+    background === null ||
+    background === colors.primary;
  
   return (
     <View
@@ -28,7 +32,11 @@ export default function IconCircle({
         },
       ]}
     >
-      <FaSolid name={icon} size={size} color={color ?? colors.white} />
+      <FaSolid
+        name={icon}
+        size={size}
+        color={color ?? (usesPrimaryBackground ? colors.onPrimary : colors.white)}
+      />
     </View>
   );
 }

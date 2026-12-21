@@ -37,7 +37,11 @@ export default function AppBadge({
  
   // solid: latar berwarna penuh dan teks putih
   const bg = solid ? v.text : v.bg;
-  const fg = solid ? colors.white : v.text;
+  const fg = solid
+    ? variant === 'primary'
+      ? colors.onPrimary
+      : colors.white
+    : v.text;
  
   return (
     <View
