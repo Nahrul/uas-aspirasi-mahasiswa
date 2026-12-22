@@ -168,17 +168,6 @@ export default function AspirasiListScreen({ navigation }) {
             <FaSolid name="plus" size={16} color={palette.onPrimary} />
             <Text style={styles.primaryButtonText}>Buat Aspirasi</Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.navigate('Akun')}
-            style={({ pressed }) => [
-              styles.secondaryButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <FaSolid name="user" size={16} color={palette.text} />
-            <Text style={styles.secondaryButtonText}>Profil dan keluar</Text>
-          </Pressable>
           {error ? (
             <View style={styles.errorBanner} accessibilityRole="alert">
               <Text style={styles.errorText}>{error}</Text>
@@ -243,23 +232,6 @@ const makeStyles = (palette) =>
       color: palette.onPrimary,
       fontSize: 16,
       fontWeight: '700',
-    },
-    secondaryButton: {
-      minHeight: 48,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 9,
-      paddingHorizontal: 16,
-      borderWidth: 1,
-      borderColor: palette.accent,
-      borderRadius: 10,
-      backgroundColor: palette.surface,
-    },
-    secondaryButtonText: {
-      color: palette.text,
-      fontSize: 15,
-      fontWeight: '600',
     },
     itemCard: {
       padding: 14,

@@ -154,13 +154,6 @@ export default function AdminDashboardScreen({ navigation }) {
         </View>
       </AppCard>
 
-      <AppCard
-        title="Akun Admin"
-        subtitle="Lihat profil atau keluar dari akun."
-        icon="user"
-        onPress={() => navigation.navigate('Akun')}
-      />
-
       <View style={styles.filters}>
         <Text style={styles.sectionTitle}>Daftar aspirasi</Text>
         <Text style={styles.label}>Filter status</Text>

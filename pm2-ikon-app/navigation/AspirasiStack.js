@@ -1,8 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { View } from 'react-native';
 import AccountScreen from '../screens/AccountScreen';
 import AspirasiDetailScreen from '../screens/AspirasiDetailScreen';
 import AspirasiFormScreen from '../screens/AspirasiFormScreen';
 import AspirasiListScreen from '../screens/AspirasiListScreen';
+import HeaderIconButton from '../components/HeaderIconButton';
+import ThemeToggleButton from '../components/ThemeToggleButton';
 import { stackScreenOptions } from './screenOptions';
 
 const Stack = createNativeStackNavigator();
@@ -13,7 +16,19 @@ export default function AspirasiStack() {
       <Stack.Screen
         name="DaftarAspirasi"
         component={AspirasiListScreen}
-        options={{ title: 'Aspirasi Saya' }}
+        options={({ navigation }) => ({
+          title: 'Aspirasi Saya',
+          headerRight: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <ThemeToggleButton />
+              <HeaderIconButton
+                icon="user"
+                accessibilityLabel="Akun"
+                onPress={() => navigation.navigate('Akun')}
+              />
+            </View>
+          ),
+        })}
       />
       <Stack.Screen
         name="DetailAspirasi"
