@@ -20,6 +20,8 @@ export default function AppInput({
   editable = true,
   maxLength,
   style,
+  fieldStyle,
+  iconContainerStyle,
   ...rest
 }) {
   const { colors } = useTheme();
@@ -53,9 +55,18 @@ export default function AppInput({
           styles.field,
           { borderColor: accent },
           editable ? null : styles.fieldDisabled,
+          fieldStyle,
         ]}
       >
-        {icon ? <FaSolid name={icon} size={16} color={iconColor} /> : null}
+        {icon ? (
+          iconContainerStyle ? (
+            <View style={[styles.iconContainer, iconContainerStyle]}>
+              <FaSolid name={icon} size={16} color={iconColor} />
+            </View>
+          ) : (
+            <FaSolid name={icon} size={16} color={iconColor} />
+          )
+        ) : null}
         <TextInput
           style={styles.input}
           value={value}
@@ -134,6 +145,12 @@ const makeStyles = (colors) =>
   fieldDisabled: {
     backgroundColor: colors.background,
     opacity: 0.7,
+  },
+  iconContainer: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   input: {
     flex: 1,

@@ -17,7 +17,7 @@ import ErrorBanner from '../components/ErrorBanner';
 import IconCircle from '../components/IconCircle';
 import { useSession } from '../contexts/SessionContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
 
 export default function LoginScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
@@ -132,7 +132,9 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.logo}>
-          <IconCircle icon="graduation-cap" diameter={88} size={36} />
+          <View style={styles.logoHalo}>
+            <IconCircle icon="graduation-cap" diameter={88} size={36} />
+          </View>
         </View>
 
         <Text style={styles.title}>
@@ -174,6 +176,8 @@ export default function LoginScreen() {
         <AppInput
           label="Email"
           icon="envelope"
+          fieldStyle={styles.authField}
+          iconContainerStyle={styles.authIconContainer}
           placeholder="nama@email.com"
           value={email}
           onChangeText={setEmail}
@@ -185,6 +189,8 @@ export default function LoginScreen() {
         <AppInput
           label="Password"
           icon="lock"
+          fieldStyle={styles.authField}
+          iconContainerStyle={styles.authIconContainer}
           placeholder="Minimal 6 karakter"
           value={password}
           onChangeText={setPassword}
@@ -263,6 +269,29 @@ const makeStyles = (colors) =>
     },
     logo: {
       alignItems: 'center',
+    },
+    logoHalo: {
+      width: 104,
+      height: 104,
+      borderRadius: 52,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryLight,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.18,
+      shadowRadius: 12,
+      elevation: 6,
+    },
+    authField: {
+      height: 56,
+      borderRadius: RADIUS.lg,
+    },
+    authIconContainer: {
+      borderRadius: RADIUS.sm,
+      backgroundColor: colors.primaryLight,
     },
     note: {
       ...TYPOGRAPHY.caption,

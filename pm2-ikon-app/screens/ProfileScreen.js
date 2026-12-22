@@ -21,7 +21,7 @@ import AppCard from '../components/AppCard';
 import StateMessage from '../components/StateMessage';
 import ErrorBanner from '../components/ErrorBanner';
 import SettingSwitch from '../components/SettingSwitch';
-import { SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { RADIUS, SIZES, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { formatJam } from '../utils/format';
 import { useSession } from '../contexts/SessionContext';
@@ -46,6 +46,7 @@ export default function ProfileScreen({ navigation }) {
     useProfileData();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [loggingOut, setLoggingOut] = useState(false);
+  const namaDepan = profile.name?.trim().split(/\s+/)[0] || 'Mahasiswa';
  
   const segera = (fitur) => {
     Alert.alert(fitur, 'Fitur ini akan dibuat pada pertemuan berikutnya.');
@@ -107,10 +108,23 @@ export default function ProfileScreen({ navigation }) {
         />
       }
     >
-      <Text style={styles.sessionInfo}>
-        Masuk sebagai {user.name} sejak pukul{' '}
-        {formatJam(new Date(user.loginAt))}
-      </Text>
+      <View style={styles.headerBlock}>
+        <View style={styles.titleAccent} />
+        <View style={styles.headerText}>
+          <Text style={styles.eyebrow}>PROFIL MAHASISWA</Text>
+          <Text style={styles.screenTitle}>Halo, {namaDepan}!</Text>
+          <Text style={styles.headerDescription}>
+            Informasi akun dan pengaturanmu ada di sini.
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.sessionRow}>
+        <View style={styles.sessionDot} />
+        <Text style={styles.sessionInfo}>
+          Sesi dimulai pukul {formatJam(new Date(user.loginAt))}
+        </Text>
+      </View>
 
       {/* Refresh gagal: data lama tetap tampil dengan peringatan */}
       <ErrorBanner message={error} />
@@ -199,6 +213,50 @@ const makeStyles = (colors) =>
     paddingBottom: SPACING.xxl,
     gap: SPACING.lg,
   },
+  headerBlock: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: SPACING.md,
+  },
+  titleAccent: {
+    width: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: colors.primary,
+  },
+  headerText: {
+    flex: 1,
+    gap: SPACING.xs,
+  },
+  eyebrow: {
+    ...TYPOGRAPHY.caption,
+    color: colors.primary,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  screenTitle: {
+    ...TYPOGRAPHY.title,
+    color: colors.dark,
+  },
+  headerDescription: {
+    ...TYPOGRAPHY.body,
+    color: colors.muted,
+  },
+  sessionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: SPACING.sm,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.pill,
+    backgroundColor: colors.primaryLight,
+  },
+  sessionDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
+  },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -229,6 +287,6 @@ const makeStyles = (colors) =>
   },
   sessionInfo: {
     ...TYPOGRAPHY.caption,
-    color: colors.muted,
+    color: colors.dark,
   },
   });
